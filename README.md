@@ -26,8 +26,10 @@ trabalho-final-automacao-performance/
 ├── helpers/
 │   └── requests/
 │       ├── login.js
+│       ├── orders.js
 │       ├── products.js
-│       └── register.js
+│       ├── register.js
+│       └── search.js
 │
 ├── tests/
 │   ├── authentication.js
@@ -477,21 +479,26 @@ Diferentemente do modelo fechado, o controle principal não é a quantidade de u
 
 **Pasta:** `helpers/requests/`
 
-Separei as requisições HTTP em funções reutilizáveis, evitando repetir a mesma implementação em diferentes scripts.
+Separei as requisições HTTP em funções reutilizáveis, evitando repetir a mesma implementação nos diferentes scripts de teste.
 
 Os módulos implementados são:
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `login.js` | Realizar login na API. |
+| `orders.js` | Consultar os pedidos utilizando o token de autenticação. |
 | `products.js` | Consultar a lista de produtos. |
 | `register.js` | Cadastrar um novo usuário. |
+| `search.js` | Buscar produtos utilizando os parâmetros informados. |
 
-Por exemplo, os arquivos `tests/products.js` e `tests/products-open.js` utilizam a função `listarProdutos()` do módulo `helpers/requests/products.js`.
+Os scripts de teste importam essas funções e reutilizam as chamadas HTTP correspondentes. Por exemplo:
 
-Os testes de autenticação e pedidos também utilizam a função de login do módulo `helpers/requests/login.js`.
+- `tests/products.js` e `tests/products-open.js` utilizam `listarProdutos()`.
+- `tests/orders-open.js` utiliza `listarPedidos()`.
+- `tests/search-products-open.js` utiliza `buscarProdutos()`.
+- Os testes de autenticação e pedidos utilizam `realizarLogin()` para obter o token de autenticação.
 
-Essa organização facilita a manutenção e permite reutilizar as requisições em outros testes.
+Essa organização centraliza as requisições HTTP, facilita a manutenção e permite reutilizar os módulos em diferentes cenários de teste.
 
 ## 6. SLOs e critérios de sucesso
 
@@ -526,7 +533,7 @@ A reprovação nesses cenários não significa necessariamente falha na implemen
 
 ## 7. Resultados dos testes
 
-Nesta seção apresento os resultados da execução documentada no PDF de evidências, considerando os modelos de carga fechado e aberto e os cenários adicionais de degradação de latência e aumento da taxa de erros. Outras execuções podem apresentar pequenas variações.
+Nesta seção apresento os resultados dos testes de fluxo normal e das execuções mais recentes dos cenários bônus de degradação de latência e aumento da taxa de erros. Outras execuções podem apresentar pequenas variações.
 
 ### 7.1. Testes de fluxo normal
 
@@ -551,20 +558,19 @@ Esse cenário foi configurado para gerar uma degradação significativa no tempo
 |---|---:|
 | Duração configurada | 20 segundos |
 | Taxa de chegada configurada | 70 iterações/s |
-| Requisições HTTP executadas | 1.400 |
-| Iterações concluídas | 1.400 |
-| Checks aprovados | 1.400 de 1.400 (100%) |
-| Tempo médio de resposta (`http_req_duration`) | 1,91 s |
-| Média da métrica personalizada (`tempo_busca_produtos`) | 1.919,60 ms |
-| P95 da métrica personalizada | 2.012,17 ms |
-| Taxa de falhas HTTP | 0% |
+| Requisições HTTP executadas | 1.401 |
+| Iterações concluídas | 1.401 |
+| Checks aprovados | 1.401 de 1.401 (100%) |
+| Tempo médio de resposta (`http_req_duration`) | 1.919,89 ms |
+| P95 de `http_req_duration` | 2.012,98 ms |
+| Taxa de falhas HTTP (`http_req_failed`) | 0% |
 
 **Avaliação dos SLOs:**
 
 - Latência média: reprovado, pois ultrapassou 400 ms.
 - Taxa de erros: aprovado, pois permaneceu em 0%.
 
-Na execução, concluí 1.400 requisições e obtive 100% de checks aprovados. A média da métrica personalizada foi de 1.919,60 ms e o P95 foi de 2.012,17 ms. O threshold `http_req_duration: avg<400` foi reprovado, enquanto `http_req_failed: rate<0.01` foi aprovado. O resultado evidencia degradação de latência acima do limite estabelecido.
+Na execução, foram contabilizadas 1.401 requisições HTTP, todas correspondentes às consultas de busca, sem requisição de login ou função `setup()` nesse script. Foram concluídas 1.401 iterações, com 1.401 checks aprovados (100%). O tempo médio de `http_req_duration` foi de 1.919,89 ms e o P95 foi de 2.012,98 ms. O threshold `http_req_duration: avg<400` foi reprovado, enquanto `http_req_failed: rate<0.01` foi aprovado. O resultado evidencia degradação de latência acima do limite estabelecido.
 
 ### 7.3. Cenário de bônus — aumento da taxa de erros
 
@@ -574,26 +580,26 @@ Na execução, concluí 1.400 requisições e obtive 100% de checks aprovados. A
 
 Esse cenário utiliza autenticação. A função `setup()` realiza o login antes do início das iterações, e o token retornado é reutilizado nas consultas ao endpoint de pedidos.
 
+As respostas HTTP 503 são introduzidas intencionalmente pelo perfil `gradual-errors` da API para simular falhas temporárias sob carga.
+
 | Métrica | Resultado |
 |---|---:|
 | Duração configurada | 20 segundos |
 | Taxa de chegada configurada | 40 iterações/s |
 | Iterações concluídas | 800 |
 | Requisições HTTP executadas | 801 |
-| Checks aprovados | 671 de 801 (83,77%) |
-| Checks reprovados | 130 |
-| Taxa global de falhas HTTP (`http_req_failed`) | 16,22% |
-| Tempo médio de resposta (`http_req_duration`) | 50,49 ms |
-| P95 de `http_req_duration` | Não informado na evidência |
-| Média da métrica personalizada (`tempo_consulta_pedidos`) | 50,55 ms |
-| P95 da métrica personalizada | 52,41 ms |
+| Consultas a `/orders` aprovadas | 669 de 800 |
+| Consultas a `/orders` reprovadas | 131 de 800 |
+| Taxa global de falhas HTTP (`http_req_failed`) | 16,35% |
+| Tempo médio de resposta (`http_req_duration`) | 50,62 ms |
+| P95 de `http_req_duration` | 54,48 ms |
 
 **Avaliação dos SLOs:**
 
 - Latência média: aprovado, pois permaneceu abaixo de 400 ms.
 - Taxa de erros: reprovado, pois ultrapassou o limite de 1%.
 
-Na execução, foram contabilizadas 801 requisições HTTP: 800 chamadas ao endpoint `/orders` e uma requisição de login realizada no `setup()`. Foram aprovados 671 checks e reprovados 130. A taxa global de falhas HTTP registrada foi de 16,22%. A latência média de `http_req_duration` foi de 50,49 ms, enquanto a métrica personalizada apresentou média de 50,55 ms e P95 de 52,41 ms. O threshold de taxa de falhas foi reprovado, enquanto o threshold de latência foi aprovado.
+Na execução, foram contabilizadas 801 requisições HTTP: 800 consultas ao endpoint `/orders` e uma requisição de login realizada no `setup()`. Das consultas, 669 foram aprovadas e 131 reprovadas com respostas 503 intencionalmente introduzidas pelo perfil `gradual-errors`. A taxa global de falhas HTTP foi de 16,35%. O tempo médio de `http_req_duration` foi de 50,62 ms e o P95 foi de 54,48 ms. O threshold de taxa de falhas foi reprovado, enquanto o threshold de latência foi aprovado.
 
 ### 7.4. Comparação geral com os SLOs
 

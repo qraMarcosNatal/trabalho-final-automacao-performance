@@ -1,4 +1,4 @@
-import http from 'k6/http';
+import { buscarProdutos } from '../helpers/requests/search.js';
 import { check } from 'k6';
 import { Trend } from 'k6/metrics';
 
@@ -27,8 +27,9 @@ export const options = {
 
 export default function () {
     // Realiza uma busca válida de produtos
-    const response = http.get(
-        `${BASE_URL}/search/products?search=notebook&page=1&limit=10`
+    const response = buscarProdutos(
+        BASE_URL,
+        '?search=notebook&page=1&limit=10'
     );
 
     // Registra o tempo de resposta da consulta

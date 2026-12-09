@@ -1,5 +1,4 @@
-
-import http from 'k6/http';
+import { listarPedidos } from '../helpers/requests/orders.js';
 import { check } from 'k6';
 import { Trend } from 'k6/metrics';
 import { realizarLogin } from '../helpers/requests/login.js';
@@ -54,13 +53,7 @@ export function setup() {
 
 export default function (data) {
     // Reutiliza o token obtido no setup
-    const params = {
-        headers: {
-            Authorization: `Bearer ${data.token}`,
-        },
-    };
-
-    const response = http.get(`${BASE_URL}/orders`, params);
+    const response = listarPedidos(BASE_URL, data.token);
 
     // Registra o tempo de resposta da consulta
     tempoConsultaPedidos.add(response.timings.duration);
