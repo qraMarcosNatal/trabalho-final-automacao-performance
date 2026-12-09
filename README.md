@@ -526,7 +526,7 @@ A reprovação nesses cenários não significa necessariamente falha na implemen
 
 ## 7. Resultados dos testes
 
-Nesta seção apresento os resultados obtidos nas execuções mais recentes dos testes de performance, considerando os modelos de carga fechado e aberto, além dos cenários adicionais utilizados para demonstrar a degradação de latência e o aumento da taxa de erros.
+Nesta seção apresento os resultados da execução documentada no PDF de evidências, considerando os modelos de carga fechado e aberto e os cenários adicionais de degradação de latência e aumento da taxa de erros. Outras execuções podem apresentar pequenas variações.
 
 ### 7.1. Testes de fluxo normal
 
@@ -555,8 +555,8 @@ Esse cenário foi configurado para gerar uma degradação significativa no tempo
 | Iterações concluídas | 1.400 |
 | Checks aprovados | 1.400 de 1.400 (100%) |
 | Tempo médio de resposta (`http_req_duration`) | 1,91 s |
-| Média da métrica personalizada (`tempo_busca_produtos`) | 1.919,70 ms |
-| P95 da métrica personalizada | 2.012,35 ms |
+| Média da métrica personalizada (`tempo_busca_produtos`) | 1.919,60 ms |
+| P95 da métrica personalizada | 2.012,17 ms |
 | Taxa de falhas HTTP | 0% |
 
 **Avaliação dos SLOs:**
@@ -564,7 +564,7 @@ Esse cenário foi configurado para gerar uma degradação significativa no tempo
 - Latência média: reprovado, pois ultrapassou 400 ms.
 - Taxa de erros: aprovado, pois permaneceu em 0%.
 
-Na execução, concluí 1.400 requisições e obtive 100% de checks aprovados. A média da métrica personalizada foi de 1.919,70 ms e o P95 foi de 2.012,35 ms. O threshold `http_req_duration: avg<400` foi reprovado, enquanto `http_req_failed: rate<0.01` foi aprovado. O resultado evidencia degradação de latência acima do limite estabelecido.
+Na execução, concluí 1.400 requisições e obtive 100% de checks aprovados. A média da métrica personalizada foi de 1.919,60 ms e o P95 foi de 2.012,17 ms. O threshold `http_req_duration: avg<400` foi reprovado, enquanto `http_req_failed: rate<0.01` foi aprovado. O resultado evidencia degradação de latência acima do limite estabelecido.
 
 ### 7.3. Cenário de bônus — aumento da taxa de erros
 
@@ -578,22 +578,22 @@ Esse cenário utiliza autenticação. A função `setup()` realiza o login antes
 |---|---:|
 | Duração configurada | 20 segundos |
 | Taxa de chegada configurada | 40 iterações/s |
-| Iterações concluídas | 801 |
-| Requisições HTTP executadas | 802 |
-| Checks aprovados | 693 de 802 (86,40%) |
-| Checks reprovados | 109 |
-| Taxa global de falhas HTTP (`http_req_failed`) | 13,59% |
-| Tempo médio de resposta (`http_req_duration`) | 51,36 ms |
-| P95 de `http_req_duration` | 60,88 ms |
-| Média da métrica personalizada (`tempo_consulta_pedidos`) | 51,43 ms |
-| P95 da métrica personalizada | 60,90 ms |
+| Iterações concluídas | 800 |
+| Requisições HTTP executadas | 801 |
+| Checks aprovados | 671 de 801 (83,77%) |
+| Checks reprovados | 130 |
+| Taxa global de falhas HTTP (`http_req_failed`) | 16,22% |
+| Tempo médio de resposta (`http_req_duration`) | 50,49 ms |
+| P95 de `http_req_duration` | Não informado na evidência |
+| Média da métrica personalizada (`tempo_consulta_pedidos`) | 50,55 ms |
+| P95 da métrica personalizada | 52,41 ms |
 
 **Avaliação dos SLOs:**
 
 - Latência média: aprovado, pois permaneceu abaixo de 400 ms.
 - Taxa de erros: reprovado, pois ultrapassou o limite de 1%.
 
-Na execução, foram contabilizadas 802 requisições HTTP, incluindo a requisição de login realizada no `setup()`. Obtive 693 checks aprovados e 109 reprovados. A taxa global de falhas HTTP foi de 13,59%. A latência média permaneceu em 51,36 ms. O threshold de taxa de falhas foi reprovado, enquanto o threshold de latência foi aprovado.
+Na execução, foram contabilizadas 801 requisições HTTP: 800 chamadas ao endpoint `/orders` e uma requisição de login realizada no `setup()`. Foram aprovados 671 checks e reprovados 130. A taxa global de falhas HTTP registrada foi de 16,22%. A latência média de `http_req_duration` foi de 50,49 ms, enquanto a métrica personalizada apresentou média de 50,55 ms e P95 de 52,41 ms. O threshold de taxa de falhas foi reprovado, enquanto o threshold de latência foi aprovado.
 
 ### 7.4. Comparação geral com os SLOs
 
@@ -604,7 +604,7 @@ Na execução, foram contabilizadas 802 requisições HTTP, incluindo a requisi�
 | Busca de produtos — `abrupt-latency` | Reprovado | Aprovado |
 | Pedidos — `gradual-errors` | Aprovado | Reprovado |
 
-Os testes de fluxo normal atenderam aos dois SLOs. Já os cenários adicionais demonstraram, separadamente, um endpoint com latência média acima do limite e outro com taxa de erros superior a 1%. Os valores apresentados para os cenários bônus correspondem às execuções registradas no terminal e às capturas incluídas no PDF de evidências.
+Os testes de fluxo normal atenderam aos dois SLOs. Já os cenários adicionais demonstraram, separadamente, um endpoint com latência média acima do limite e outro com taxa de erros superior a 1%. Os valores apresentados para os cenários bônus correspondem à execução documentada nas capturas incluídas no PDF de evidências.
 
 ## 8. Dashboards HTML
 
