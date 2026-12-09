@@ -1,0 +1,8 @@
+# API do professor
+ecommerce_performance_lab_api/
+
+# Dependências do Node.js
+node_modules/
+
+# Variáveis de ambiente
+.env

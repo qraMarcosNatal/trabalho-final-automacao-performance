@@ -1,0 +1,27 @@
+[
+    {
+        "termo": "notebook",
+        "pagina": 1,
+        "limite": 10
+    },
+    {
+        "termo": "celular",
+        "pagina": 1,
+        "limite": 15
+    },
+    {
+        "termo": "fone",
+        "pagina": 2,
+        "limite": 10
+    },
+    {
+        "termo": "monitor",
+        "pagina": 1,
+        "limite": 20
+    },
+    {
+        "termo": "teclado",
+        "pagina": 2,
+        "limite": 10
+    }
+]
